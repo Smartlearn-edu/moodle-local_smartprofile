@@ -142,7 +142,7 @@ For licensing and details, visit [SmartLearn Education](https://smartlearn.educa
 | **Show Courses** | Master toggle for courses section | `Enabled` |
 | **Show Badges** | Master toggle for badges section | `Enabled` |
 | **Show Activity** | Master toggle for recent activity section | `Enabled` |
-| **Show Gamification** | Master toggle for gamification badge stats | `Enabled` |
+| **Show Competencies** | Master toggle for competencies mastery section | `Enabled` |
 
 ---
 

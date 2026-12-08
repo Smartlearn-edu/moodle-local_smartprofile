@@ -22,6 +22,8 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_smartprofile\visibility_manager;
+
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->dirroot . '/user/lib.php');
 require_once($CFG->dirroot . '/user/profile/lib.php');
@@ -85,11 +87,18 @@ if (!$profileuser) {
 $usercontext = context_user::instance($profileuser->id, MUST_EXIST);
 $systemcontext = context_system::instance();
 
+// Redirect unauthenticated/guest visitors to login when they lack view capability.
+if ((!isloggedin() || isguestuser()) && !has_capability('local/smartprofile:view', $systemcontext)) {
+    $wantsurlparams = ['id' => $profileuser->id];
+    $SESSION->wantsurl = (new moodle_url('/local/smartprofile/index.php', $wantsurlparams))->out(false);
+    redirect(get_login_url());
+}
+
 // Enforce declared capability local/smartprofile:view.
 require_capability('local/smartprofile:view', $systemcontext);
 
 // Core profile access check (respects all Moodle access rules).
-if (!user_can_view_profile($profileuser, null, $usercontext)) {
+if (!visibility_manager::can_view_profile($profileuser, null, $usercontext)) {
     $struser = get_string('user');
     $PAGE->set_context(context_system::instance());
     $PAGE->set_title($struser);

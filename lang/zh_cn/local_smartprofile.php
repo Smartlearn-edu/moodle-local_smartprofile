@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple 钱包卡券、W3C Open
 $string['pro_bundle_item_trophy'] = '奖杯与学分引擎: 自动化课程结课奖励、终身经验值 (XP) 与电子钱包余额。';
 $string['pro_bundle_item_sync'] = '两个插件之间无缝即插即用、零配置自动数据同步。';
 $string['pro_bundle_btn'] = '获取 SmartLearn 捆绑套餐（专属特惠） ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = '已缓存的 Smart Profile 学习者指标';
+$string['privacy_readonly_notice'] = '您正在以只读模式查看此用户的可见性设置。';
+$string['privacy_readonly_tooltip'] = '只有个人资料所有者才能更改可见性设置。';
+$string['readonly_view'] = '只读';
+$string['status_active'] = '活跃';
+$string['verified_learner'] = '已验证学习者';

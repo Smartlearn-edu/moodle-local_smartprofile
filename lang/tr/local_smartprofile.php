@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple Wallet kartları, W3C O
 $string['pro_bundle_item_trophy'] = 'Kupa ve Kredi Motoru: Otomatik ders tamamlama ödülleri, ömür boyu TP ve cüzdan bakiyeleri.';
 $string['pro_bundle_item_sync'] = 'Her iki eklenti arasında sorunsuz, sıfır yapılandırmalı tak-çalıştır otomatik senkronizasyon.';
 $string['pro_bundle_btn'] = 'SmartLearn Paketini Edinin (Özel İndirim) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Önbelleğe alınmış Smart Profile öğrenci metrikleri';
+$string['privacy_readonly_notice'] = 'Bu kullanıcının görünürlük ayarlarını salt okunur modda görüntülüyorsunuz.';
+$string['privacy_readonly_tooltip'] = 'Görünürlük ayarları yalnızca profil sahibi tarafından değiştirilebilir.';
+$string['readonly_view'] = 'Salt okunur';
+$string['status_active'] = 'Etkin';
+$string['verified_learner'] = 'Doğrulanmış Öğrenci';

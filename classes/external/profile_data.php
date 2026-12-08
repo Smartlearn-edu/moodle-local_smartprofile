@@ -125,12 +125,13 @@ class profile_data extends external_api {
             'userid' => $userid,
         ]);
 
-        $targetuser = $DB->get_record('user', ['id' => $params['userid']], '*', MUST_EXIST);
+        $targetuser = $DB->get_record('user', ['id' => $params['userid'], 'deleted' => 0], '*', MUST_EXIST);
         $usercontext = context_user::instance($targetuser->id);
         self::validate_context($usercontext);
+        require_capability('local/smartprofile:view', context_system::instance());
 
         // Security check.
-        if (!user_can_view_profile($targetuser, null, $usercontext)) {
+        if (!visibility_manager::can_view_profile($targetuser, null, $usercontext)) {
             return ['courses' => []];
         }
 
@@ -147,9 +148,10 @@ class profile_data extends external_api {
                 continue;
             }
 
+            $coursecontext = \context_course::instance($course->id);
+
             // If viewing someone else's profile, only show if course is visible or viewer has access.
             if (!$isown && !$course->visible) {
-                $coursecontext = \context_course::instance($course->id);
                 if (!has_capability('moodle/course:viewhiddencourses', $coursecontext)) {
                     continue;
                 }
@@ -157,7 +159,7 @@ class profile_data extends external_api {
 
             // Calculate progress.
             $progress = null;
-            if ($isown || has_capability('moodle/grade:viewall', \context_course::instance($course->id))) {
+            if ($isown || has_capability('moodle/grade:viewall', $coursecontext)) {
                 if (class_exists('\core_completion\progress')) {
                     $progress = \core_completion\progress::get_course_progress_percentage($course, $targetuser->id);
                 }
@@ -234,11 +236,12 @@ class profile_data extends external_api {
             return ['badges' => []];
         }
 
-        $targetuser = $DB->get_record('user', ['id' => $params['userid']], '*', MUST_EXIST);
+        $targetuser = $DB->get_record('user', ['id' => $params['userid'], 'deleted' => 0], '*', MUST_EXIST);
         $usercontext = context_user::instance($targetuser->id);
         self::validate_context($usercontext);
+        require_capability('local/smartprofile:view', context_system::instance());
 
-        if (!user_can_view_profile($targetuser, null, $usercontext)) {
+        if (!visibility_manager::can_view_profile($targetuser, null, $usercontext)) {
             return ['badges' => []];
         }
 
@@ -249,9 +252,33 @@ class profile_data extends external_api {
         $userbadges = badges_get_user_badges($targetuser->id);
         $badges = [];
 
+        $courseids = [];
         foreach ($userbadges as $b) {
+            if (!empty($b->courseid)) {
+                $courseids[(int)$b->courseid] = (int)$b->courseid;
+            }
+        }
+
+        $coursecontextids = [];
+        if (!empty($courseids)) {
+            [$insql, $inparams] = $DB->get_in_or_equal(array_values($courseids), SQL_PARAMS_NAMED);
+            $inparams['ctxlevel'] = CONTEXT_COURSE;
+            $coursecontextids = $DB->get_records_select_menu(
+                'context',
+                "contextlevel = :ctxlevel AND instanceid $insql",
+                $inparams,
+                '',
+                'instanceid, id'
+            );
+        }
+        $syscontextid = \context_system::instance()->id;
+
+        foreach ($userbadges as $b) {
+            $badgecontextid = !empty($b->courseid)
+                ? (int)($coursecontextids[(int)$b->courseid] ?? \context_course::instance($b->courseid)->id)
+                : $syscontextid;
             $badgeurl = moodle_url::make_pluginfile_url(
-                \context_system::instance()->id,
+                $badgecontextid,
                 'badges',
                 'badgeimage',
                 $b->id,

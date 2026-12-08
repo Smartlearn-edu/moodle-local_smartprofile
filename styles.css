@@ -34,7 +34,8 @@
 }
 
 /* Explicit Dark Mode Overrides (When requested in local plugin settings or theme dark) */
-.path-local-smartprofile[data-sp-theme="dark"],
+.path-local-smartprofile [data-sp-theme="dark"],
+.smartprofile-container[data-sp-theme="dark"],
 .path-local-smartprofile.theme-dark {
     --sp-bg: var(--smartlearn-bg, #0b0f19);
     --sp-card-bg: var(--smartlearn-card-bg, #131b2e);
@@ -45,6 +46,14 @@
     --sp-primary-light: color-mix(in srgb, var(--sp-primary) 20%, transparent);
     --sp-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
     --sp-shadow-hover: 0 12px 30px -4px rgba(0, 0, 0, 0.6);
+}
+
+[data-sp-theme="dark"] .text-dark {
+    color: var(--sp-text) !important;
+}
+
+[data-sp-theme="dark"] .bg-white {
+    background-color: var(--sp-card-bg) !important;
 }
 
 /* Suppress duplicate theme page header so only SmartProfile hero is shown */
@@ -86,7 +95,6 @@
     border-radius: var(--sp-radius) var(--sp-radius) 0 0;
     background: linear-gradient(135deg, color-mix(in srgb, var(--sp-primary) 35%, #0f172a) 0%, #0f172a 45%, color-mix(in srgb, var(--sp-secondary) 30%, #1e1b4b) 100%);
     position: relative;
-    z-index: 5;
     background-image: 
         radial-gradient(at 80% 20%, color-mix(in srgb, var(--sp-primary) 40%, transparent) 0px, transparent 50%),
         radial-gradient(at 20% 80%, color-mix(in srgb, var(--sp-secondary) 35%, transparent) 0px, transparent 50%),
@@ -110,10 +118,27 @@
     position: absolute;
     top: 20px;
     right: 24px;
+    left: 24px;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 10px;
     z-index: 1050;
     pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+    .sp-banner-actions {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        gap: 6px;
+    }
+
+    .sp-banner-actions .sp-hero-btn {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
 }
 
 .sp-hero-btn {
@@ -210,6 +235,7 @@
     align-items: flex-end;
     margin-top: -65px;
     position: relative;
+    z-index: 10;
     flex-wrap: wrap;
     gap: 24px;
 }
@@ -413,24 +439,26 @@
     margin-top: 4px;
 }
 
-.sp-shield-wallet-link {
+.sp-shield-wallet-link,
+.sp-shield-share-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 4px 14px;
-    background: rgba(251, 191, 36, 0.2);
-    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.55);
     border-radius: 16px;
-    color: #fbbf24;
+    color: #fde68a !important;
     font-size: 0.76rem;
     font-weight: 700;
     text-decoration: none;
     transition: all 0.2s ease;
 }
 
-.sp-shield-wallet-link:hover {
+.sp-shield-wallet-link:hover,
+.sp-shield-share-link:hover {
     background: #fbbf24;
-    color: #1e1b4b;
+    color: #1e1b4b !important;
     text-decoration: none;
     box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
 }
@@ -1983,4 +2011,104 @@
 
 .sp-pro-cta-card {
     border-radius: 14px;
+}
+
+/* ==========================================================================
+   Phase 3: Competency Mastery Summary (Free)
+   ========================================================================== */
+
+.smartprofile-container .sp-competency-overall-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+}
+
+.smartprofile-container .sp-competency-frameworks {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.smartprofile-container .sp-competency-framework {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--sp-border, #e2e8f0);
+    border-radius: 12px;
+    background: var(--sp-surface-alt, #f8fafc);
+}
+
+.smartprofile-container .sp-competency-fw-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+}
+
+.smartprofile-container .sp-competency-fw-pct {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sp-text-muted, #475569);
+}
+
+.smartprofile-container .sp-competency-bar-bg {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.25);
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.smartprofile-container .sp-competency-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981, #059669);
+    transition: width 0.35s ease;
+}
+
+.smartprofile-container .sp-competency-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.smartprofile-container .sp-competency-item-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.smartprofile-container .sp-competency-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.12);
+    color: var(--sp-text-main, #334155);
+}
+
+.smartprofile-container .sp-competency-pill.is-proficient {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+}
+
+.smartprofile-container .sp-competency-grade {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--sp-text-muted, #64748b);
+}
+
+.smartprofile-container[data-sp-theme="dark"] .sp-competency-framework {
+    background: rgba(30, 41, 59, 0.75);
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+.smartprofile-container[data-sp-theme="dark"] .sp-competency-fw-pct {
+    color: #cbd5e1;
 }

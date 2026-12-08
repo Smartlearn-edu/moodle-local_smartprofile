@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: карты Apple Wallet, Open
 $string['pro_bundle_item_trophy'] = 'Trophy & Credits Engine: автоматические награды за окончание курсов, баллы опыта XP и баланс кошелька.';
 $string['pro_bundle_item_sync'] = 'Бесшовная автоматическая синхронизация plug-and-play между обоими плагинами без дополнительных настроек.';
 $string['pro_bundle_btn'] = 'Приобрести комплект SmartLearn (со скидкой) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Кэшированные показатели учащегося Smart Profile';
+$string['privacy_readonly_notice'] = 'Вы просматриваете настройки видимости этого пользователя в режиме только для чтения.';
+$string['privacy_readonly_tooltip'] = 'Настройки видимости может изменять только владелец профиля.';
+$string['readonly_view'] = 'Только для чтения';
+$string['status_active'] = 'Активен';
+$string['verified_learner'] = 'Подтверждённый учащийся';

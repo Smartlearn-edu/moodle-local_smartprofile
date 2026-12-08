@@ -114,13 +114,17 @@
             <div class="sp-hero-left">
                 <div class="sp-avatar-holder">
                     <img src="{{avatarurl}}" alt="{{fullname}}" class="sp-hero-avatar" />
-                    <span class="sp-status-indicator" title="{{#str}}status_active, local_smartprofile{{/str}}"></span>
+                    {{#is_online}}
+                        <span class="sp-status-indicator" title="{{#str}}status_active, local_smartprofile{{/str}}"></span>
+                    {{/is_online}}
                 </div>
 
                 <div class="sp-identity-details">
                     <div class="sp-name-row">
                         <h1 class="sp-hero-name">{{fullname}}</h1>
-                        <span class="sp-verified-badge" title="{{#str}}verified_learner, local_smartprofile{{/str}}"><i class="fa fa-check-circle" aria-hidden="true"></i></span>
+                        {{#is_verified_user}}
+                            <span class="sp-verified-badge" title="{{#str}}verified_learner, local_smartprofile{{/str}}"><i class="fa fa-check-circle" aria-hidden="true"></i></span>
+                        {{/is_verified_user}}
                     </div>
 
                     <div class="sp-headline-text">
@@ -134,9 +138,21 @@
                     {{/bio_quote}}
 
                     <div class="sp-status-pills">
-                        <span class="sp-status-pill sp-pill-active">
-                            <span class="sp-pulse-dot"></span> {{#str}}active, moodle, Active{{/str}}
-                        </span>
+                        {{#is_online}}
+                            <span class="sp-status-pill sp-pill-active">
+                                <span class="sp-pulse-dot"></span> {{#str}}active, moodle, Active{{/str}}
+                            </span>
+                        {{/is_online}}
+                        {{#has_lastaccess}}
+                            <span class="sp-status-pill">
+                                <i class="fa fa-clock" aria-hidden="true"></i> {{#str}}lastseen, local_smartprofile{{/str}}: {{lastaccess}}
+                            </span>
+                        {{/has_lastaccess}}
+                        {{#has_rolebadges}}
+                            {{#rolebadges}}
+                                <span class="sp-status-pill {{class}}">{{name}}</span>
+                            {{/rolebadges}}
+                        {{/has_rolebadges}}
                         {{#membersince}}
                             <span class="sp-status-pill">
                                 <i class="fa fa-calendar-alt" aria-hidden="true"></i> {{#str}}membersince, local_smartprofile, Member since{{/str}} {{membersince}}
@@ -154,155 +170,7 @@
         </div>
     </div>
 
-    {{^isfaculty}}
-    {{#has_credithours_breakdown}}
-    <!-- Academic Credit Hours Category Breakdown Section -->
-    <div class="sp-credithours-box card border shadow-sm mb-4">
-        <div class="sp-credithours-header d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 mb-3 border-bottom">
-            <div class="sp-credithours-title-group d-flex align-items-center gap-3">
-                <div class="sp-ch-header-icon rounded-3 d-flex align-items-center justify-content-center">
-                    🎓
-                </div>
-                <div>
-                    <h3 class="sp-ch-main-title h5 fw-bold mb-1">{{#str}}credithours_breakdown, local_smartprofile{{/str}}</h3>
-                    <p class="sp-ch-subtitle text-muted small mb-0">{{#str}}credithours_breakdown_desc, local_smartprofile{{/str}}</p>
-                </div>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <div class="sp-ch-total-badge badge rounded-pill d-inline-flex align-items-center gap-2 py-2 px-3">
-                    <span class="sp-ch-total-label opacity-75">{{#str}}totalcredithours, local_smartprofile{{/str}}:</span>
-                    <span class="sp-ch-total-value fw-bold">{{gamification.credithours_display}}</span>
-                </div>
-                {{#gamification.has_share}}
-                {{#gamification.share}}
-                {{#wallet_pass_url}}
-                <a href="{{wallet_pass_url}}" class="sp-header-apple-btn btn btn-sm btn-dark rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" title="{{#str}}add_to_apple_wallet, local_smartprofile{{/str}}">
-                    <i class="fa-brands fa-apple" aria-hidden="true"></i>
-                    <span>{{#str}}add_to_apple_wallet, local_smartprofile{{/str}}</span>
-                </a>
-                {{/wallet_pass_url}}
-                <a href="{{linkedin_add_url}}" target="_blank" rel="noopener noreferrer" class="sp-header-linkedin-btn btn btn-sm rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" title="{{#str}}add_to_linkedin, local_smartprofile{{/str}}">
-                    <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
-                    <span>{{#str}}add_to_linkedin, local_smartprofile{{/str}}</span>
-                </a>
-                {{/gamification.share}}
-                {{/gamification.has_share}}
-            </div>
-        </div>
-
-        <div class="sp-credithours-grid">
-            {{#credithours_breakdown}}
-            <div class="sp-ch-cat-card card border rounded-3 p-3">
-                <div class="sp-ch-cat-header mb-2">
-                    <div class="sp-ch-cat-name-box d-flex align-items-center gap-2 mb-2">
-                        <span class="sp-ch-cat-icon d-inline-flex align-items-center justify-content-center rounded-circle">
-                            <i class="fa fa-folder-open" aria-hidden="true"></i>
-                        </span>
-                        <span class="sp-ch-cat-name fw-bold">{{parent_name}}</span>
-                    </div>
-                    <div class="sp-ch-cat-total-box d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                        <span class="sp-ch-cat-total-pill badge rounded-pill px-3 py-2 fw-bold">{{total_hours}}</span>
-                        {{#has_share}}
-                        {{#share}}
-                        <div class="sp-ch-card-share-actions d-flex align-items-center gap-1">
-                            {{#wallet_pass_url}}
-                            <a href="{{wallet_pass_url}}" class="sp-ch-share-icon-btn sp-share-apple" title="{{#str}}add_to_apple_wallet, local_smartprofile{{/str}}">
-                                <i class="fa-brands fa-apple" aria-hidden="true"></i>
-                            </a>
-                            {{/wallet_pass_url}}
-                            <a href="{{linkedin_add_url}}" target="_blank" rel="noopener noreferrer" class="sp-ch-share-icon-btn sp-share-linkedin" title="{{#str}}add_to_linkedin, local_smartprofile{{/str}}">
-                                <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{x_url}}" target="_blank" rel="noopener noreferrer" class="sp-ch-share-icon-btn sp-share-x" title="{{#str}}share_to_x, local_smartprofile{{/str}}">
-                                <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{whatsapp_url}}" target="_blank" rel="noopener noreferrer" class="sp-ch-share-icon-btn sp-share-whatsapp" title="{{#str}}share_to_whatsapp, local_smartprofile{{/str}}">
-                                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{verify_url}}" target="_blank" rel="noopener noreferrer" class="sp-ch-share-icon-btn sp-share-verify" title="{{#str}}copy_verify_link, local_smartprofile{{/str}}">
-                                <i class="fa-shield-halved" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                        {{/share}}
-                        {{/has_share}}
-                    </div>
-                </div>
-
-                {{#has_subcategories}}
-                <div class="sp-ch-subcat-list d-flex flex-column gap-2 pt-2 mt-1 border-top border-dashed">
-                    {{#subcategories}}
-                    <div class="sp-ch-subcat-item d-flex align-items-center justify-content-between p-2 rounded-2 gap-2">
-                        <div class="sp-ch-subcat-info d-flex align-items-center gap-2 text-truncate">
-                            <i class="fa fa-angle-right text-muted small" aria-hidden="true"></i>
-                            <span class="sp-ch-subcat-title small fw-medium text-truncate">{{name}}</span>
-                        </div>
-                        <span class="sp-ch-subcat-amount badge bg-secondary bg-opacity-10 text-secondary fw-semibold small px-2 py-1">{{hours}}</span>
-                    </div>
-                    {{/subcategories}}
-                </div>
-                {{/has_subcategories}}
-            </div>
-            {{/credithours_breakdown}}
-        </div>
-    </div>
-    {{/has_credithours_breakdown}}
-    {{/isfaculty}}
-
     <!-- 2. Profile Facts Strip (Horizontal 6-Metric Ribbon) -->
-    <div class="sp-facts-ribbon">
-        {{#isfaculty}}
-        {{#faculty}}
-        <div class="sp-fact-item">
-            <div class="sp-fact-icon sp-fact-blue"><i class="fa fa-chalkboard-user" aria-hidden="true"></i></div>
-            <div class="sp-fact-info">
-                <div class="sp-fact-val">{{taughtcourses_count}}</div>
-                <div class="sp-fact-lbl">{{#str}}taught_courses, local_smartprofile{{/str}}</div>
-            </div>
-        </div>
-
-        <div class="sp-fact-item">
-            <div class="sp-fact-icon sp-fact-purple"><i class="fa fa-users" aria-hidden="true"></i></div>
-            <div class="sp-fact-info">
-                <div class="sp-fact-val">{{total_students_instructed}}</div>
-                <div class="sp-fact-lbl">{{#str}}students_instructed, local_smartprofile{{/str}}</div>
-            </div>
-        </div>
-
-        <div class="sp-fact-item">
-            <div class="sp-fact-icon sp-fact-indigo"><i class="fa fa-folder-tree" aria-hidden="true"></i></div>
-            <div class="sp-fact-info">
-                <div class="sp-fact-val">{{disciplines_count}}</div>
-                <div class="sp-fact-lbl">{{#str}}academic_disciplines, local_smartprofile{{/str}}</div>
-            </div>
-        </div>
-
-        <div class="sp-fact-item">
-            <div class="sp-fact-icon sp-fact-amber"><i class="fa fa-award" aria-hidden="true"></i></div>
-            <div class="sp-fact-info">
-                <div class="sp-fact-val">{{badges_count}}</div>
-                <div class="sp-fact-lbl">{{#str}}achievements, local_smartprofile{{/str}}</div>
-            </div>
-        </div>
-
-        <div class="sp-fact-item">
-            <div class="sp-fact-icon sp-fact-rose"><i class="fa fa-landmark" aria-hidden="true"></i></div>
-            <div class="sp-fact-info">
-                <div class="sp-fact-val">{{tenure_string}}</div>
-                <div class="sp-fact-lbl">{{#str}}faculty_tenure, local_smartprofile, Academic Tenure{{/str}}</div>
-            </div>
-        </div>
-
-        <div class="sp-fact-item">
-            <div class="sp-fact-icon sp-fact-orange"><i class="fa fa-lightbulb" aria-hidden="true"></i></div>
-            <div class="sp-fact-info">
-                <div class="sp-fact-val">{{#skills}}{{skills.length}}{{/skills}}{{^skills}}1+{{/skills}}</div>
-                <div class="sp-fact-lbl">{{#str}}research_interests, local_smartprofile{{/str}}</div>
-            </div>
-        </div>
-        {{/faculty}}
-        {{/isfaculty}}
-
-        {{^isfaculty}}
         <div class="sp-fact-item">
             <div class="sp-fact-icon sp-fact-blue"><i class="fa fa-book-open" aria-hidden="true"></i></div>
             <div class="sp-fact-info">
@@ -354,7 +222,6 @@
                 <div class="sp-fact-lbl">{{#str}}credithours_earned, local_smartprofile, Credit Hours Earned{{/str}}</div>
             </div>
         </div>
-        {{/isfaculty}}
     </div>
 
     <!-- 3. Main Two-Column Layout (68% Main / 32% Sidebar) -->
@@ -362,130 +229,6 @@
 
         <!-- Main Column (Left) -->
         <div class="sp-main-col">
-
-            {{#isfaculty}}
-            {{#faculty}}
-            <!-- Faculty: Taught Courses Showcase Card -->
-            <div class="sp-portfolio-card">
-                <div class="sp-card-title-row">
-                    <h2 class="sp-card-heading">
-                        <i class="fa fa-chalkboard-user sp-head-icon" aria-hidden="true"></i> {{#str}}taught_courses, local_smartprofile{{/str}}
-                    </h2>
-                </div>
-
-                {{#has_taughtcourses}}
-                <div class="sp-taught-courses-grid">
-                    {{#taughtcourses}}
-                        <a href="{{url}}" class="sp-taught-course-card">
-                            <div class="sp-taught-course-thumb" {{#imageurl}}style="background-image: url('{{imageurl}}');"{{/imageurl}}>
-                                {{^imageurl}}<i class="fa fa-graduation-cap" aria-hidden="true"></i>{{/imageurl}}
-                                <span class="sp-taught-student-badge">
-                                    <i class="fa fa-users" aria-hidden="true"></i> {{studentcount}} {{#str}}students, moodle, Students{{/str}}
-                                </span>
-                            </div>
-                            <div class="sp-taught-course-body">
-                                {{#category}}
-                                    <span class="sp-taught-category-tag">{{category}}</span>
-                                {{/category}}
-                                <h4 class="sp-taught-course-title">{{fullname}}</h4>
-                                {{#summary}}
-                                    <div class="sp-taught-course-summary">{{{summary}}}</div>
-                                {{/summary}}
-                            </div>
-                        </a>
-                    {{/taughtcourses}}
-                </div>
-                {{/has_taughtcourses}}
-
-                {{^has_taughtcourses}}
-                <div class="sp-empty-notice">
-                    <i class="fa fa-chalkboard" aria-hidden="true"></i>
-                    <p>{{#str}}no_taught_courses, local_smartprofile{{/str}}</p>
-                </div>
-                {{/has_taughtcourses}}
-            </div>
-
-            <!-- Faculty: Academic Research & Profiles Card -->
-            {{#has_research_links}}
-            <div class="sp-portfolio-card">
-                <div class="sp-card-title-row">
-                    <h2 class="sp-card-heading">
-                        <i class="fa fa-book-bookmark sp-head-icon" aria-hidden="true"></i> {{#str}}academic_research, local_smartprofile{{/str}}
-                    </h2>
-                </div>
-                <div class="sp-research-links-row d-flex gap-2 flex-wrap mb-3">
-                    {{#orcid_url}}
-                        <a href="{{orcid_url}}" target="_blank" rel="noopener noreferrer" class="sp-research-badge-link sp-orcid-link">
-                            <i class="fa-brands fa-orcid" aria-hidden="true"></i> <span>ORCID iD</span>
-                        </a>
-                    {{/orcid_url}}
-                    {{#googlescholar}}
-                        <a href="{{googlescholar}}" target="_blank" rel="noopener noreferrer" class="sp-research-badge-link sp-scholar-link">
-                            <i class="fa-brands fa-google" aria-hidden="true"></i> <span>{{#str}}google_scholar, local_smartprofile{{/str}}</span>
-                        </a>
-                    {{/googlescholar}}
-                    {{#researchgate}}
-                        <a href="{{researchgate}}" target="_blank" rel="noopener noreferrer" class="sp-research-badge-link sp-rgate-link">
-                            <i class="fa-brands fa-researchgate" aria-hidden="true"></i> <span>{{#str}}researchgate, local_smartprofile{{/str}}</span>
-                        </a>
-                    {{/researchgate}}
-                </div>
-                {{#has_research_interests}}
-                <div class="sp-research-interests-section">
-                    <h4 class="sp-subcard-title mb-2">{{#str}}research_interests, local_smartprofile{{/str}}</h4>
-                    <div class="sp-skills-cloud">
-                        {{#research_interests}}
-                            <span class="sp-skill-bubble">{{.}}</span>
-                        {{/research_interests}}
-                    </div>
-                </div>
-                {{/has_research_interests}}
-            </div>
-            {{/has_research_links}}
-
-            <!-- Faculty: Office Hours & Consultations Card -->
-            {{#has_officehours}}
-            <div class="sp-portfolio-card">
-                <div class="sp-card-title-row">
-                    <h2 class="sp-card-heading">
-                        <i class="fa fa-calendar-days sp-head-icon" aria-hidden="true"></i> {{#str}}office_hours, local_smartprofile{{/str}}
-                    </h2>
-                </div>
-                <div class="sp-officehours-content d-flex justify-content-between align-items-center flex-wrap gap-3">
-                    <div class="sp-officehours-details">
-                        {{#officelocation}}
-                            <div class="sp-meta-entry mb-2">
-                                <div class="sp-meta-icon"><i class="fa fa-door-open" aria-hidden="true"></i></div>
-                                <div>
-                                    <div class="sp-meta-k">{{#str}}office_location, local_smartprofile{{/str}}</div>
-                                    <div class="sp-meta-v">{{officelocation}}</div>
-                                </div>
-                            </div>
-                        {{/officelocation}}
-                        {{#officehours}}
-                            <div class="sp-meta-entry">
-                                <div class="sp-meta-icon"><i class="fa fa-clock" aria-hidden="true"></i></div>
-                                <div>
-                                    <div class="sp-meta-k">{{#str}}office_hours, local_smartprofile{{/str}}</div>
-                                    <div class="sp-meta-v">{{officehours}}</div>
-                                </div>
-                            </div>
-                        {{/officehours}}
-                    </div>
-                    {{#has_bookingurl}}
-                        <div>
-                            <a href="{{bookingurl}}" target="_blank" rel="noopener noreferrer" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2">
-                                <i class="fa fa-calendar-check" aria-hidden="true"></i> {{#str}}book_consultation, local_smartprofile{{/str}}
-                            </a>
-                        </div>
-                    {{/has_bookingurl}}
-                </div>
-            </div>
-            {{/has_officehours}}
-            {{/faculty}}
-            {{/isfaculty}}
-
-            {{^isfaculty}}
             <!-- Learning Performance Card -->
             {{#showperformance}}
             {{#performance}}
@@ -504,7 +247,7 @@
                 <div class="sp-performance-body">
                     <!-- Progress Ring Gauge -->
                     <div class="sp-gauge-column">
-                        <div class="sp-progress-ring-circle">
+                        <div class="sp-progress-ring-circle" style="--overall-progress: {{overall_progress}}%;">
                             <div class="sp-progress-ring-inner">
                                 <span class="sp-ring-percent">{{overall_progress}}%</span>
                                 <span class="sp-ring-subtext">{{#str}}overallprogress, local_smartprofile, Overall Progress{{/str}}</span>
@@ -537,7 +280,6 @@
             </div>
             {{/performance}}
             {{/showperformance}}
-            {{/isfaculty}}
 
             <!-- Achievements (Badges) Card -->
             {{#showbadges}}
@@ -578,7 +320,6 @@
             </div>
             {{/showbadges}}
 
-            {{^isfaculty}}
             <!-- Completed Courses Card -->
             {{#showcompletedcourses}}
             {{#has_completedcourses}}
@@ -645,6 +386,55 @@
             </div>
             {{/showcertificates}}
 
+            {{#showcompetencies}}
+            <!-- Core Competency Mastery Summary Card -->
+            <div class="sp-portfolio-card" id="sp-competencies-section">
+                <div class="sp-card-title-row">
+                    <h2 class="sp-card-heading">
+                        <i class="fa fa-sitemap sp-head-icon" aria-hidden="true"></i> {{#str}}section_competencies, local_smartprofile{{/str}}
+                    </h2>
+                    {{#competency_data}}
+                    <span class="sp-competency-overall-pill">
+                        {{proficient_count}} / {{total_competencies}} {{#str}}proficient, local_smartprofile{{/str}} ({{overall_mastery_pct}}%)
+                    </span>
+                    {{/competency_data}}
+                </div>
+
+                {{#competency_data}}
+                <div class="sp-competency-frameworks">
+                    {{#frameworks}}
+                    <div class="sp-competency-framework">
+                        <div class="sp-competency-fw-header">
+                            <div class="sp-competency-fw-title">
+                                <strong>{{name}}</strong>
+                            </div>
+                            <span class="sp-competency-fw-pct">{{proficient}}/{{total}} &bull; {{mastery_pct}}%</span>
+                        </div>
+                        <div class="sp-competency-bar-bg">
+                            <div class="sp-competency-bar-fill" style="width: {{mastery_pct}}%;"></div>
+                        </div>
+                        <div class="sp-competency-list">
+                            {{#competencies}}
+                            <div class="sp-competency-item {{#is_proficient}}is-proficient{{/is_proficient}}">
+                                <div class="sp-competency-item-main">
+                                    <span class="sp-competency-pill {{#is_proficient}}is-proficient{{/is_proficient}}">
+                                        <i class="fa {{#is_proficient}}fa-check-circle{{/is_proficient}}{{^is_proficient}}fa-clock{{/is_proficient}}" aria-hidden="true"></i>
+                                        {{name}}
+                                    </span>
+                                    {{#has_grade_label}}
+                                    <span class="sp-competency-grade">{{grade_label}}</span>
+                                    {{/has_grade_label}}
+                                </div>
+                            </div>
+                            {{/competencies}}
+                        </div>
+                    </div>
+                    {{/frameworks}}
+                </div>
+                {{/competency_data}}
+            </div>
+            {{/showcompetencies}}
+
             <!-- Learning Journey (Courses) Card -->
             {{#showcourses}}
             <div class="sp-portfolio-card">
@@ -688,91 +478,6 @@
                 {{/has_courses}}
             </div>
             {{/showcourses}}
-            {{/isfaculty}}
-
-            <!-- Academic Endorsements & Faculty Recommendations Card -->
-            {{#showendorsements}}
-            <div class="sp-portfolio-card sp-endorsements-card">
-                <div class="sp-card-title-row">
-                    <h2 class="sp-card-heading">
-                        <i class="fa fa-stamp sp-head-icon" aria-hidden="true"></i> {{#str}}endorsements_heading, local_smartprofile{{/str}}
-                        {{#has_endorsements}}
-                            <span class="badge bg-primary bg-opacity-10 text-primary fs-6 rounded-pill ms-2 px-2 py-1">{{endorsements_count}}</span>
-                        {{/has_endorsements}}
-                    </h2>
-                    {{#can_write_endorsement}}
-                        <button type="button" class="sp-card-action-btn btn btn-sm btn-primary rounded-pill px-3 py-1 fw-bold" data-toggle="modal" data-bs-toggle="modal" data-target="#spEndorseModal" data-bs-target="#spEndorseModal">
-                            <i class="fa fa-plus me-1" aria-hidden="true"></i> {{#str}}write_endorsement, local_smartprofile{{/str}}
-                        </button>
-                    {{/can_write_endorsement}}
-                </div>
-
-                {{#has_endorsements}}
-                <div class="sp-endorsements-list d-flex flex-column gap-3">
-                    {{#endorsements}}
-                    <div class="sp-endorsement-item card border rounded-3 p-3 position-relative">
-                        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
-                            <div class="d-flex align-items-center gap-3">
-                                <a href="{{endorser_profile}}">
-                                    <img src="{{endorser_avatar}}" alt="{{endorser_name}}" class="rounded-circle shadow-sm" width="48" height="48" loading="lazy" />
-                                </a>
-                                <div>
-                                    <h4 class="h6 fw-bold mb-0">
-                                        <a href="{{endorser_profile}}" class="text-decoration-none text-dark">{{endorser_name}}</a>
-                                        <span class="badge bg-success bg-opacity-10 text-success ms-1 small" title="{{#str}}faculty_badge, local_smartprofile{{/str}}">
-                                            <i class="fa fa-circle-check me-1" aria-hidden="true"></i>{{#str}}faculty_badge, local_smartprofile{{/str}}
-                                        </span>
-                                    </h4>
-                                    <div class="text-muted small">
-                                        {{#course_name}}
-                                            <span>{{course_name}} • </span>
-                                        {{/course_name}}
-                                        <span>{{date_formatted}}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-primary text-white rounded-pill px-3 py-1 fw-semibold">
-                                    🎯 {{skill}}
-                                </span>
-                                {{#can_delete}}
-                                <a href="{{delete_url}}" class="btn btn-sm btn-outline-danger border-0 rounded-circle" title="{{#str}}delete, moodle, Delete{{/str}}">
-                                    <i class="fa fa-trash" aria-hidden="true"></i>
-                                </a>
-                                {{/can_delete}}
-                            </div>
-                        </div>
-
-                        {{#recommendation}}
-                        <div class="sp-endorsement-quote ps-3 border-start border-3 border-primary my-2 fst-italic text-secondary small">
-                            "{{{recommendation}}}"
-                        </div>
-                        {{/recommendation}}
-
-                        <div class="sp-endorsement-stars d-flex gap-1 text-warning small mt-1">
-                            {{#stars}}
-                                {{#filled}}<i class="fa fa-star" aria-hidden="true"></i>{{/filled}}
-                                {{^filled}}<i class="fa-regular fa-star text-muted opacity-50" aria-hidden="true"></i>{{/filled}}
-                            {{/stars}}
-                        </div>
-                    </div>
-                    {{/endorsements}}
-                </div>
-                {{/has_endorsements}}
-
-                {{^has_endorsements}}
-                <div class="sp-empty-notice">
-                    <i class="fa fa-stamp" aria-hidden="true"></i>
-                    <p class="mb-2">{{#str}}no_endorsements_yet, local_smartprofile{{/str}}</p>
-                    {{#can_write_endorsement}}
-                        <button type="button" class="btn btn-outline-primary rounded-pill btn-sm px-3 mt-1" data-toggle="modal" data-bs-toggle="modal" data-target="#spEndorseModal" data-bs-target="#spEndorseModal">
-                            <i class="fa fa-pen me-1" aria-hidden="true"></i> {{#str}}be_first_to_endorse, local_smartprofile{{/str}}
-                        </button>
-                    {{/can_write_endorsement}}
-                </div>
-                {{/has_endorsements}}
-            </div>
-            {{/showendorsements}}
 
             <!-- About Card -->
             <div class="sp-portfolio-card">
@@ -842,6 +547,16 @@
                     </div>
                     {{/showemail}}
 
+                    {{#showphone}}
+                    <div class="sp-meta-entry">
+                        <div class="sp-meta-icon"><i class="fa fa-phone" aria-hidden="true"></i></div>
+                        <div>
+                            <div class="sp-meta-k">{{#str}}field_phone, local_smartprofile{{/str}}</div>
+                            <div class="sp-meta-v"><a href="tel:{{phone}}">{{phone}}</a></div>
+                        </div>
+                    </div>
+                    {{/showphone}}
+
                     {{#has_website}}
                     <div class="sp-meta-entry">
                         <div class="sp-meta-icon"><i class="fa fa-globe" aria-hidden="true"></i></div>
@@ -900,6 +615,7 @@
             {{/showskills}}
 
             <!-- Social Connect Links -->
+            {{#has_social}}
             <div class="sp-portfolio-card">
                 <div class="sp-card-title-row">
                     <h3 class="sp-card-heading-sm">
@@ -909,11 +625,12 @@
                 <div class="sp-social-buttons-row">
                     {{#sociallinks}}
                         <a href="{{url}}" class="sp-social-btn" target="_blank" rel="noopener" title="{{name}}">
-                            <i class="fab {{icon}}" aria-hidden="true"></i>
+                            <i class="fa {{icon}}" aria-hidden="true"></i>
                         </a>
                     {{/sociallinks}}
                 </div>
             </div>
+            {{/has_social}}
 
         </div>
     </div>
@@ -933,67 +650,5 @@
         <i class="fa fa-check-circle" aria-hidden="true"></i>
         <span id="sp-toast-msg"></span>
     </div>
-
-{{#can_write_endorsement}}
-<!-- Endorsement Submission Modal -->
-<div class="modal fade" id="spEndorseModal" tabindex="-1" aria-labelledby="spEndorseModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 shadow-lg border-0">
-            <form action="{{endorse_action_url}}" method="post">
-                <input type="hidden" name="action" value="add" />
-                <input type="hidden" name="targetid" value="{{userid}}" />
-                <input type="hidden" name="sesskey" value="{{sesskey}}" />
-
-                <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="modal-title fw-bold" id="spEndorseModalLabel">
-                        <i class="fa fa-stamp text-primary me-2" aria-hidden="true"></i> {{#str}}write_endorsement, local_smartprofile{{/str}}
-                    </h5>
-                    <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="{{#str}}closebuttontitle, moodle, Close{{/str}}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-
-                <div class="modal-body py-3">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-uppercase">{{#str}}endorsed_skill, local_smartprofile{{/str}} <span class="text-danger">*</span></label>
-                        <input type="text" name="skill" class="form-control rounded-3" placeholder="{{#str}}endorsed_skill_placeholder, local_smartprofile{{/str}}" required />
-                    </div>
-
-                    {{#has_shared_courses}}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-uppercase">{{#str}}course, moodle, Course{{/str}}</label>
-                        <select name="courseid" class="form-select rounded-3">
-                            <option value="0">-- {{#str}}general_endorsement, local_smartprofile{{/str}} --</option>
-                            {{#shared_courses}}
-                            <option value="{{id}}">{{fullname}}</option>
-                            {{/shared_courses}}
-                        </select>
-                    </div>
-                    {{/has_shared_courses}}
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-uppercase">{{#str}}rating, local_smartprofile{{/str}}</label>
-                        <select name="rating" class="form-select rounded-3">
-                            <option value="5">⭐⭐⭐⭐⭐ 5 / 5 ({{#str}}rating_exceptional, local_smartprofile{{/str}})</option>
-                            <option value="4">⭐⭐⭐⭐ 4 / 5 ({{#str}}rating_very_good, local_smartprofile{{/str}})</option>
-                            <option value="3">⭐⭐⭐ 3 / 5 ({{#str}}rating_good, local_smartprofile{{/str}})</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-uppercase">{{#str}}recommendation_text, local_smartprofile{{/str}}</label>
-                        <textarea name="recommendation" class="form-control rounded-3" rows="4" placeholder="{{#str}}recommendation_placeholder, local_smartprofile{{/str}}"></textarea>
-                    </div>
-                </div>
-
-                <div class="modal-footer border-top-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-dismiss="modal" data-bs-dismiss="modal">{{#str}}cancel, moodle, Cancel{{/str}}</button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">{{#str}}submit_endorsement, local_smartprofile{{/str}}</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-{{/can_write_endorsement}}
 
 </div>

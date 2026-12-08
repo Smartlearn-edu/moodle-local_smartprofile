@@ -72,12 +72,6 @@ class visibility_manager {
                 'icon'     => 'fa-globe',
                 'title'    => 'field_country',
             ],
-            'timezone' => [
-                'category' => 'contact',
-                'default'  => self::VISIBILITY_PRIVATE,
-                'icon'     => 'fa-clock',
-                'title'    => 'field_timezone',
-            ],
             'website' => [
                 'category' => 'contact',
                 'default'  => self::VISIBILITY_PUBLIC,
@@ -120,17 +114,17 @@ class visibility_manager {
                 'icon'     => 'fa-certificate',
                 'title'    => 'field_certificates',
             ],
+            'competencies' => [
+                'category' => 'academic',
+                'default'  => self::VISIBILITY_PUBLIC,
+                'icon'     => 'fa-bullseye',
+                'title'    => 'field_competencies',
+            ],
             'badges' => [
                 'category' => 'gamification',
                 'default'  => self::VISIBILITY_PUBLIC,
                 'icon'     => 'fa-award',
                 'title'    => 'field_badges',
-            ],
-            'gamelevel' => [
-                'category' => 'gamification',
-                'default'  => self::VISIBILITY_PUBLIC,
-                'icon'     => 'fa-gamepad',
-                'title'    => 'field_gamelevel',
             ],
             'skills' => [
                 'category' => 'about',
@@ -334,6 +328,18 @@ class visibility_manager {
                     return false;
                 }
                 break;
+
+            case 'competencies':
+                if (empty($CFG->enablecompetencies)) {
+                    return false;
+                }
+                $cancomp = $isadmin ||
+                    ($usercontext && has_capability('moodle/competency:usercompetencyview', $usercontext, $viewer)) ||
+                    has_capability('moodle/competency:usercompetencyview', $systemcontext, $viewer);
+                if (!$cancomp) {
+                    return false;
+                }
+                break;
         }
 
         // ==========================================
@@ -353,5 +359,26 @@ class visibility_manager {
         $pref = $userprefs[$fieldname] ?? self::VISIBILITY_PUBLIC;
 
         return ($pref === self::VISIBILITY_PUBLIC);
+    }
+
+    /**
+     * Determines whether the current user can view the profile of the target user.
+     *
+     * Supports Moodle 5.3+ (\core\user::can_view_profile) and earlier versions (user_can_view_profile).
+     *
+     * @param object $user The user object whose profile is being checked.
+     * @param object|null $course Course object if checking in a course context.
+     * @param context_user|null $usercontext User context.
+     * @return bool True if permitted, false otherwise.
+     */
+    public static function can_view_profile(
+        object $user,
+        ?object $course = null,
+        ?context_user $usercontext = null
+    ): bool {
+        if (method_exists(\core\user::class, 'can_view_profile')) {
+            return \core\user::can_view_profile($user, $course, $usercontext);
+        }
+        return user_can_view_profile($user, $course, $usercontext);
     }
 }

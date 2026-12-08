@@ -90,9 +90,13 @@ define(['core/ajax', 'core/str', 'core/notification'], function(ajax, str, notif
      * and Bootstrap 5 (Moodle 5.x), with reliable vanilla JS fallbacks.
      */
     function initUIInteractions() {
-        // 1. Classic Moodle Dropdown Toggle
+        // 1. Classic Moodle Dropdown Toggle (scoped strictly inside .smartprofile-container)
         document.addEventListener('click', function(e) {
-            var toggleBtn = e.target.closest('#spClassicProfileMenu, [data-toggle="dropdown"], [data-bs-toggle="dropdown"]');
+            var toggleBtn = e.target.closest(
+                '.smartprofile-container #spClassicProfileMenu, ' +
+                '.smartprofile-container [data-toggle="dropdown"], ' +
+                '.smartprofile-container [data-bs-toggle="dropdown"]'
+            );
             var dropdownContainer = toggleBtn ? toggleBtn.closest('.dropdown') : null;
             var dropdownMenu = dropdownContainer ? dropdownContainer.querySelector('.dropdown-menu') : null;
 
@@ -112,7 +116,7 @@ define(['core/ajax', 'core/str', 'core/notification'], function(ajax, str, notif
             }
 
             // Clicked outside or on a dropdown item: close the dropdown
-            var allDropdowns = document.querySelectorAll('.sp-banner-actions .dropdown');
+            var allDropdowns = document.querySelectorAll('.smartprofile-container .sp-banner-actions .dropdown');
             allDropdowns.forEach(function(dd) {
                 var menu = dd.querySelector('.dropdown-menu');
                 var btn = dd.querySelector('.dropdown-toggle');
@@ -129,12 +133,17 @@ define(['core/ajax', 'core/str', 'core/notification'], function(ajax, str, notif
                 }
             });
 
-            // 2. Endorse Modal Triggers (Fallback if Bootstrap data-api is inactive)
-            var modalTrigger = e.target.closest('[data-toggle="modal"], [data-bs-toggle="modal"]');
+            // 2. Endorse Modal Triggers (scoped to .smartprofile-container)
+            var modalTrigger = e.target.closest(
+                '.smartprofile-container [data-toggle="modal"], ' +
+                '.smartprofile-container [data-bs-toggle="modal"]'
+            );
             if (modalTrigger) {
-                var targetSelector = modalTrigger.getAttribute('data-bs-target') || modalTrigger.getAttribute('data-target') || modalTrigger.getAttribute('href');
+                var targetSelector = modalTrigger.getAttribute('data-bs-target') ||
+                    modalTrigger.getAttribute('data-target') ||
+                    modalTrigger.getAttribute('href');
                 if (targetSelector && targetSelector.startsWith('#')) {
-                    var modalEl = document.querySelector(targetSelector);
+                    var modalEl = document.querySelector('.smartprofile-container ' + targetSelector);
                     if (modalEl) {
                         setTimeout(function() {
                             if (!modalEl.classList.contains('show') && modalEl.style.display !== 'block') {
@@ -152,8 +161,11 @@ define(['core/ajax', 'core/str', 'core/notification'], function(ajax, str, notif
                 }
             }
 
-            // 3. Modal Dismiss Buttons (Close / Cancel / Backdrop)
-            var modalDismiss = e.target.closest('[data-dismiss="modal"], [data-bs-dismiss="modal"]');
+            // 3. Modal Dismiss Buttons (scoped to .smartprofile-container .modal)
+            var modalDismiss = e.target.closest(
+                '.smartprofile-container .modal [data-dismiss="modal"], ' +
+                '.smartprofile-container .modal [data-bs-dismiss="modal"]'
+            );
             if (modalDismiss) {
                 var openModal = modalDismiss.closest('.modal');
                 if (openModal) {
@@ -169,10 +181,28 @@ define(['core/ajax', 'core/str', 'core/notification'], function(ajax, str, notif
             }
         });
 
+        // 4. Endorsement Delete Confirmation (POST form)
+        document.addEventListener('submit', function(e) {
+            var form = e.target.closest('.smartprofile-container .sp-delete-endorse-form');
+            if (!form || form.dataset.confirmed === '1') {
+                return;
+            }
+            var confirmMsg = form.getAttribute('data-confirm');
+            if (confirmMsg) {
+                e.preventDefault();
+                notification.confirm('', confirmMsg, '', '', function() {
+                    form.dataset.confirmed = '1';
+                    form.submit();
+                });
+            }
+        });
+
         // Close on Escape key press
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape' || e.keyCode === 27) {
-                var openMenus = document.querySelectorAll('.sp-banner-actions .dropdown.show, .sp-banner-actions .dropdown-menu.show');
+                var openMenus = document.querySelectorAll(
+                    '.sp-banner-actions .dropdown.show, .sp-banner-actions .dropdown-menu.show'
+                );
                 openMenus.forEach(function(el) {
                     el.classList.remove('show');
                 });
@@ -259,13 +289,23 @@ define(['core/ajax', 'core/str', 'core/notification'], function(ajax, str, notif
                 if (response && response.status) {
                     showToast(response.message || 'Saved', false);
                 } else {
-                    // Revert on failure.
+                    // Revert visual state on failure.
                     btn.setAttribute('data-status', currentStatus);
+                    if (currentStatus === 'public') {
+                        renderToggleBadge(btn, 'sp-toggle-badge badge-public', 'fa-eye', publicText);
+                    } else {
+                        renderToggleBadge(btn, 'sp-toggle-badge badge-private', 'fa-eye-slash', privateText);
+                    }
                     showToast((response && response.message) || 'Error saving preference', true);
                 }
             }).fail(function(err) {
-                // Revert on failure.
+                // Revert visual state on failure.
                 btn.setAttribute('data-status', currentStatus);
+                if (currentStatus === 'public') {
+                    renderToggleBadge(btn, 'sp-toggle-badge badge-public', 'fa-eye', publicText);
+                } else {
+                    renderToggleBadge(btn, 'sp-toggle-badge badge-private', 'fa-eye-slash', privateText);
+                }
                 notification.exception(err);
             });
         });

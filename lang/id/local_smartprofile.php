@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Tiket Apple Wallet, W3C Open 
 $string['pro_bundle_item_trophy'] = 'Mesin Trofi & Kredit: Penghargaan penyelesaian kursus otomatis, XP seumur hidup & saldo dompet.';
 $string['pro_bundle_item_sync'] = 'Sinkronisasi otomatis plug-and-play tanpa konfigurasi antar kedua plugin.';
 $string['pro_bundle_btn'] = 'Dapatkan Paket SmartLearn (Diskon Khusus) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Metrik pembelajar Smart Profile yang di-cache';
+$string['privacy_readonly_notice'] = 'Anda melihat pengaturan visibilitas pengguna ini dalam mode baca-saja.';
+$string['privacy_readonly_tooltip'] = 'Pengaturan visibilitas hanya dapat diubah oleh pemilik profil.';
+$string['readonly_view'] = 'Baca-saja';
+$string['status_active'] = 'Aktif';
+$string['verified_learner'] = 'Pembelajar Terverifikasi';

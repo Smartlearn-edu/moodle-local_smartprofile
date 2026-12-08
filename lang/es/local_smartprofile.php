@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: pases de Apple Wallet, W3C Op
 $string['pro_bundle_item_trophy'] = 'Motor de Trofeos y Créditos: premios automatizados por finalización de cursos, XP acumulada y balances en billetera.';
 $string['pro_bundle_item_sync'] = 'Sincronización automática plug-and-play perfecta sin configuración entre ambos plugins.';
 $string['pro_bundle_btn'] = 'Obtener el paquete SmartLearn (Descuento especial) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Métricas de aprendizaje en caché de Smart Profile';
+$string['privacy_readonly_notice'] = 'Está viendo la configuración de visibilidad de este usuario en modo de solo lectura.';
+$string['privacy_readonly_tooltip'] = 'La configuración de visibilidad solo puede ser modificada por el propietario del perfil.';
+$string['readonly_view'] = 'Solo lectura';
+$string['status_active'] = 'Activo';
+$string['verified_learner'] = 'Estudiante verificado';

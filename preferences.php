@@ -46,6 +46,7 @@ if (!$isown && !has_capability("moodle/user:editprofile", $usercontext)) {
 $PAGE->set_context($usercontext);
 $PAGE->set_url(new moodle_url("/local/smartprofile/preferences.php", ["id" => $user->id]));
 $PAGE->set_pagelayout("standard");
+$PAGE->add_body_class("path-local-smartprofile");
 $PAGE->set_title(get_string("profile_visibility_settings", "local_smartprofile"));
 $PAGE->set_heading(get_string("profile_visibility_settings", "local_smartprofile"));
 
@@ -114,6 +115,7 @@ $templatecontext = [
     "isown"             => $isown,
 ];
 
+$PAGE->requires->strings_for_js(["status_public", "status_private", "pref_saved", "pref_error"], "local_smartprofile");
 $PAGE->requires->js_call_amd("local_smartprofile/profile", "init", [["isown" => $isown]]);
 
 echo $OUTPUT->header();

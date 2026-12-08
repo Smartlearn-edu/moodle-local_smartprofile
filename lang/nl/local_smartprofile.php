@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple Wallet-passen, W3C Open
 $string['pro_bundle_item_trophy'] = 'Trofeeën- en puntensysteem: Geautomatiseerde toekenning bij cursusvoltooiing, totale XP & wallet-saldo.';
 $string['pro_bundle_item_sync'] = 'Naadloze plug-and-play automatische synchronisatie zonder configuratie tussen beide plugins.';
 $string['pro_bundle_btn'] = 'SmartLearn-bundel verkrijgen (Speciale korting) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Gecachte Smart Profile-leerstatistieken';
+$string['privacy_readonly_notice'] = 'U bekijkt de zichtbaarheidsinstellingen van deze gebruiker in alleen-lezenmodus.';
+$string['privacy_readonly_tooltip'] = 'Zichtbaarheidsinstellingen kunnen alleen door de profieleigenaar worden gewijzigd.';
+$string['readonly_view'] = 'Alleen-lezen';
+$string['status_active'] = 'Actief';
+$string['verified_learner'] = 'Geverifieerde leerling';

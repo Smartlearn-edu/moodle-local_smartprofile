@@ -32,35 +32,34 @@ defined('MOODLE_INTERNAL') || die();
 function local_smartprofile_extend_navigation(global_navigation $navigation) {
     global $PAGE, $USER;
 
-    if (!isloggedin() || isguestuser()) {
+    if (!isloggedin() || isguestuser() || defined('AJAX_SCRIPT') || defined('WS_SERVER')) {
         return;
     }
 
-    if (local_smartprofile_should_redirect()) {
-        $script = $_SERVER['SCRIPT_NAME'] ?? '';
-        $isprofilepage = (strpos($script, '/user/profile.php') !== false) ||
-                         (strpos($script, '/user/view.php') !== false) ||
-                         ($PAGE->pagetype === 'user-profile');
+    $script = $_SERVER['SCRIPT_NAME'] ?? '';
+    $isprofilepage = (strpos($script, '/user/profile.php') !== false) ||
+                     (strpos($script, '/user/view.php') !== false) ||
+                     ($PAGE->pagetype === 'user-profile');
 
-        if ($isprofilepage && !defined('AJAX_SCRIPT') && !defined('WS_SERVER')) {
-            $userid = optional_param('id', $USER->id, PARAM_INT);
-            if (empty($userid)) {
-                $userid = optional_param('userid', $USER->id, PARAM_INT);
-            }
-            $courseid = optional_param('course', 0, PARAM_INT);
-            if (empty($courseid)) {
-                $courseid = optional_param('courseid', 0, PARAM_INT);
-            }
-
-            $params = ['id' => $userid];
-            if ($courseid > 0) {
-                $params['course'] = $courseid;
-            }
-
-            $url = new moodle_url('/local/smartprofile/index.php', $params);
-            redirect($url);
-            exit;
+    // Only evaluate redirect rules on profile endpoints to avoid site-wide DB queries.
+    if ($isprofilepage && local_smartprofile_should_redirect()) {
+        $userid = optional_param('id', $USER->id, PARAM_INT);
+        if (empty($userid)) {
+            $userid = optional_param('userid', $USER->id, PARAM_INT);
         }
+        $courseid = optional_param('course', 0, PARAM_INT);
+        if (empty($courseid)) {
+            $courseid = optional_param('courseid', 0, PARAM_INT);
+        }
+
+        $params = ['id' => $userid];
+        if ($courseid > 0) {
+            $params['course'] = $courseid;
+        }
+
+        $url = new moodle_url('/local/smartprofile/index.php', $params);
+        redirect($url);
+        exit;
     }
 }
 

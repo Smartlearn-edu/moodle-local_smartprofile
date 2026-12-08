@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple 지갑 패스, W3C Open
 $string['pro_bundle_item_trophy'] = 'Trophy & Credits Engine: 자동 강좌 완료 보상, 누적 경험치(XP) 및 지갑 잔액 관리.';
 $string['pro_bundle_item_sync'] = '두 플러그인 간의 복잡한 설정 없는 원활한 플러그 앤 플레이 자동 동기화.';
 $string['pro_bundle_btn'] = 'SmartLearn 번들 구매하기 (특별 할인) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = '캐시된 Smart Profile 학습자 지표';
+$string['privacy_readonly_notice'] = '이 사용자의 공개 설정을 읽기 전용 모드로 보고 있습니다.';
+$string['privacy_readonly_tooltip'] = '공개 설정은 프로필 소유자만 변경할 수 있습니다.';
+$string['readonly_view'] = '읽기 전용';
+$string['status_active'] = '활성';
+$string['verified_learner'] = '인증된 학습자';

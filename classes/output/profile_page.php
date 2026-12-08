@@ -84,12 +84,22 @@ class profile_page implements renderable, templatable {
 
         // 2. Roles & Headlines.
         $rolebadges = $this->get_user_roles();
-        $primaryrole = !empty($rolebadges) ? $rolebadges[0]['name'] : get_string('student', 'core');
+        if (!empty($rolebadges)) {
+            $primaryrole = $rolebadges[0]['name'];
+        } else {
+            $studentrole = $DB->get_record('role', ['shortname' => 'student'], 'id, name, shortname');
+            $primaryrole = $studentrole ? role_get_name($studentrole) : get_string('defaultcoursestudent');
+        }
         $rawinstitution = $this->profileuser->institution ?: ($SITE->shortname ?? get_string('pluginname', 'local_smartprofile'));
         $institution = format_string($rawinstitution);
         $rawdepartment = $this->profileuser->department ?: '';
         $department = !empty($rawdepartment) ? format_string($rawdepartment) : '';
-        $headline = $department ? ($department . ' • ' . $institution) : ($primaryrole . ' at ' . $institution);
+        $headline = $department
+            ? ($department . ' • ' . $institution)
+            : get_string('role_at_institution', 'local_smartprofile', (object)[
+                'role'        => $primaryrole,
+                'institution' => $institution,
+            ]);
 
         // 3. Status & Location.
         $countries = get_string_manager()->get_list_of_countries();
@@ -171,6 +181,18 @@ class profile_page implements renderable, templatable {
         $showskills = visibility_manager::is_field_visible('skills', $this->profileuser, $this->viewer, $this->usercontext)
             && visibility_manager::is_field_visible('interests', $this->profileuser, $this->viewer, $this->usercontext);
         $skills = $showskills ? $this->get_user_skills() : [];
+
+        // 10b. Core Competency Mastery Summary.
+        $showcompetencies = (bool)(get_config('local_smartprofile', 'showcompetencies') ?? 1)
+            && visibility_manager::is_field_visible(
+                'competencies',
+                $this->profileuser,
+                $this->viewer,
+                $this->usercontext
+            );
+        $competencydata = $showcompetencies
+            ? \local_smartprofile\competency_mapper::get_user_competencies($this->profileuser->id)
+            : null;
 
         // 11. Recent Activity (STRICT PRIVACY: Only visible to Owner and Staff with capability).
         // Global admin switch: showactivity.
@@ -265,7 +287,8 @@ class profile_page implements renderable, templatable {
         $customprimarycolor = get_config('local_smartprofile', 'custom_primary_color') ?: '';
         $customlogourl = get_config('local_smartprofile', 'custom_logo_url') ?: '';
         $customfootertagline = get_config('local_smartprofile', 'custom_footer_tagline') ?: '';
-        $customcss = get_config('local_smartprofile', 'custom_css') ?: '';
+        $rawcustomcss = get_config('local_smartprofile', 'custom_css') ?: '';
+        $customcss = preg_replace('/<\/?(?:style|script)\b[^>]*>/i', '', $rawcustomcss);
 
         $customstylestring = '';
         if (!empty($customprimarycolor) && preg_match('/^#[0-9a-fA-F]{3,8}$/', $customprimarycolor)) {
@@ -317,6 +340,7 @@ class profile_page implements renderable, templatable {
             'description'             => $description,
             'has_description'         => !empty($description),
             'rolebadges'              => $rolebadges,
+            'has_rolebadges'          => !empty($rolebadges),
             'membersince'             => $membersince,
             'locationstring'          => $showlocation ? $locationstring : '',
             'has_location'            => $showlocation && !empty($locationstring),
@@ -337,6 +361,9 @@ class profile_page implements renderable, templatable {
             'showcvexport'            => $showcvexport,
             'lastaccess'              => ($showlastaccess && !empty($this->profileuser->lastaccess))
                 ? $this->format_time_ago($this->profileuser->lastaccess) : '',
+            'has_lastaccess'          => ($showlastaccess && !empty($this->profileuser->lastaccess)),
+            'is_online'               => ($showlastaccess && !empty($this->profileuser->lastaccess) && (time() - (int)$this->profileuser->lastaccess) <= 300),
+            'is_verified_user'        => (empty($this->profileuser->deleted) && empty($this->profileuser->suspended) && !empty($this->profileuser->confirmed)),
 
             // Profile Facts Ribbon (6 stats)
             'courses_count'           => $coursescount,
@@ -372,6 +399,11 @@ class profile_page implements renderable, templatable {
             'showcertificates'        => visibility_manager::is_field_visible('certificates', $this->profileuser, $this->viewer, $this->usercontext),
             'certificates'            => $certificates,
             'has_certificates'        => !empty($certificates),
+
+            // Core Competency Mastery Summary
+            'showcompetencies'        => $showcompetencies && !empty($competencydata),
+            'has_competencies'        => !empty($competencydata),
+            'competency_data'         => $competencydata,
 
             // Academic Credit Hours Category Breakdown
             'credithours_breakdown'     => $credithoursbreakdown,
@@ -551,8 +583,11 @@ class profile_page implements renderable, templatable {
         $i = 0;
 
         foreach ($userbadges as $b) {
+            $badgecontextid = !empty($b->courseid)
+                ? \context_course::instance($b->courseid)->id
+                : \context_system::instance()->id;
             $badgeurl = moodle_url::make_pluginfile_url(
-                \context_system::instance()->id,
+                $badgecontextid,
                 'badges',
                 'badgeimage',
                 $b->id,
@@ -804,65 +839,71 @@ class profile_page implements renderable, templatable {
         $totaltrophiesearned = 0;
         $totalpointsearned = 0;
         $totalcredithoursearned = 0.0;
-
-        // 1. Fetch lifetime rewards earned from enrol_trophy_rewards or enrol_credit_rewards table.
-        if ($DB->get_manager()->table_exists('enrol_trophy_rewards')) {
-            $totaltrophiesearned = (int)$DB->count_records('enrol_trophy_rewards', [
-                'userid'     => $this->profileuser->id,
-                'rewardtype' => 'medal',
-            ]);
-
-            $totalpointsearned = (int)$DB->get_field_sql(
-                "SELECT SUM(credits) FROM {enrol_trophy_rewards} WHERE userid = :uid AND rewardtype = 'points'",
-                ['uid' => $this->profileuser->id]
-            );
-
-            $totalcredithoursearned = (float)$DB->get_field_sql(
-                "SELECT SUM(credits) FROM {enrol_trophy_rewards} WHERE userid = :uid AND rewardtype = 'credithours'",
-                ['uid' => $this->profileuser->id]
-            );
-        } else if ($DB->get_manager()->table_exists('enrol_credit_rewards')) {
-            $totaltrophiesearned = (int)$DB->count_records('enrol_credit_rewards', [
-                'userid'     => $this->profileuser->id,
-                'rewardtype' => 'medal',
-            ]);
-
-            $totalpointsearned = (int)$DB->get_field_sql(
-                "SELECT SUM(credits) FROM {enrol_credit_rewards} WHERE userid = :uid AND rewardtype = 'points'",
-                ['uid' => $this->profileuser->id]
-            );
-        }
-
-        // 2. Query current wallet balances to ensure at least current balance is honored.
         $currpoints = 0;
         $currtrophies = 0;
         $currcredithours = 0.0;
-        if ($DB->get_manager()->table_exists('enrol_trophy_balances')) {
+
+        // 1. Authoritative current wallet balances from enrol_trophy_balances (matches wallet.php).
+        $hastrophybalances = $DB->get_manager()->table_exists('enrol_trophy_balances');
+        if ($hastrophybalances) {
             $currpoints = (int)$DB->get_field_sql(
-                "SELECT SUM(balance) FROM {enrol_trophy_balances} WHERE userid = :uid AND currencytype = 'points'",
+                "SELECT COALESCE(SUM(balance), 0)
+                   FROM {enrol_trophy_balances}
+                  WHERE userid = :uid AND currencytype = 'points' AND balance > 0",
                 ['uid' => $this->profileuser->id]
             );
             $currcredithours = (float)$DB->get_field_sql(
-                "SELECT SUM(balance) FROM {enrol_trophy_balances} WHERE userid = :uid AND currencytype = 'credithours'",
+                "SELECT COALESCE(SUM(balance), 0)
+                   FROM {enrol_trophy_balances}
+                  WHERE userid = :uid AND currencytype = 'credithours' AND balance > 0",
                 ['uid' => $this->profileuser->id]
             );
             $currtrophies = (int)$DB->get_field_sql(
-                "SELECT SUM(balance) FROM {enrol_trophy_balances} WHERE userid = :uid AND currencytype NOT IN ('points', 'credithours')",
+                "SELECT COALESCE(SUM(balance), 0)
+                   FROM {enrol_trophy_balances}
+                  WHERE userid = :uid AND currencytype NOT IN ('points', 'credithours') AND balance > 0",
                 ['uid' => $this->profileuser->id]
             );
-        } else if ($DB->get_manager()->table_exists('enrol_credit_balances')) {
-            $currpoints = (int)$DB->get_field_sql(
-                "SELECT SUM(balance) FROM {enrol_credit_balances} WHERE userid = :uid AND currencytype = 'points'",
-                ['uid' => $this->profileuser->id]
-            );
-            $currtrophies = (int)$DB->get_field_sql(
-                "SELECT SUM(balance) FROM {enrol_credit_balances} WHERE userid = :uid AND currencytype != 'points'",
-                ['uid' => $this->profileuser->id]
-            );
+        } else {
+            // Legacy fallback when enrol_trophy_balances is not installed.
+            if ($DB->get_manager()->table_exists('enrol_trophy_rewards')) {
+                $totaltrophiesearned = (int)$DB->count_records('enrol_trophy_rewards', [
+                    'userid'     => $this->profileuser->id,
+                    'rewardtype' => 'medal',
+                ]);
+                $totalpointsearned = (int)$DB->get_field_sql(
+                    "SELECT SUM(credits) FROM {enrol_trophy_rewards} WHERE userid = :uid AND rewardtype = 'points'",
+                    ['uid' => $this->profileuser->id]
+                );
+                $totalcredithoursearned = (float)$DB->get_field_sql(
+                    "SELECT SUM(credits) FROM {enrol_trophy_rewards} WHERE userid = :uid AND rewardtype = 'credithours'",
+                    ['uid' => $this->profileuser->id]
+                );
+            } else if ($DB->get_manager()->table_exists('enrol_credit_rewards')) {
+                $totaltrophiesearned = (int)$DB->count_records('enrol_credit_rewards', [
+                    'userid'     => $this->profileuser->id,
+                    'rewardtype' => 'medal',
+                ]);
+                $totalpointsearned = (int)$DB->get_field_sql(
+                    "SELECT SUM(credits) FROM {enrol_credit_rewards} WHERE userid = :uid AND rewardtype = 'points'",
+                    ['uid' => $this->profileuser->id]
+                );
+            }
+
+            if ($DB->get_manager()->table_exists('enrol_credit_balances')) {
+                $currpoints = (int)$DB->get_field_sql(
+                    "SELECT SUM(balance) FROM {enrol_credit_balances} WHERE userid = :uid AND currencytype = 'points'",
+                    ['uid' => $this->profileuser->id]
+                );
+                $currtrophies = (int)$DB->get_field_sql(
+                    "SELECT SUM(balance) FROM {enrol_credit_balances} WHERE userid = :uid AND currencytype != 'points'",
+                    ['uid' => $this->profileuser->id]
+                );
+            }
         }
 
-        // Check fallback user profile field for credits / trophies.
-        if ($currpoints === 0 && $totalpointsearned === 0) {
+        // Check fallback user profile field for credits / trophies when enrol_trophy_balances is absent.
+        if (!$hastrophybalances && $currpoints === 0 && $totalpointsearned === 0) {
             $field = $DB->get_record('user_info_field', ['shortname' => 'my_trophy']);
             if (!$field) {
                 $field = $DB->get_record('user_info_field', ['shortname' => 'my_credit']);
@@ -878,10 +919,10 @@ class profile_page implements renderable, templatable {
             }
         }
 
-        // Showcase reflects total lifetime trophies, points and credit hours obtained.
-        $totaltrophies = max($totaltrophiesearned, $currtrophies);
-        $totalpoints = max($totalpointsearned, $currpoints);
-        $totalcredithours = max($totalcredithoursearned, $currcredithours);
+        // Showcase reflects current wallet balances when enrol_trophy_balances is present.
+        $totaltrophies = $hastrophybalances ? $currtrophies : max($totaltrophiesearned, $currtrophies);
+        $totalpoints = $hastrophybalances ? $currpoints : max($totalpointsearned, $currpoints);
+        $totalcredithours = $hastrophybalances ? $currcredithours : max($totalcredithoursearned, $currcredithours);
 
         $walleturl = '';
         if (file_exists($CFG->dirroot . '/enrol/trophy/wallet.php')) {
@@ -931,10 +972,21 @@ class profile_page implements renderable, templatable {
             return [];
         }
 
-        // 1. Gather hours per exact categoryid.
+        // 1. Gather hours per exact categoryid from authoritative wallet balances.
         $catcredits = [];
 
-        if ($DB->get_manager()->table_exists('enrol_trophy_rewards')) {
+        if ($DB->get_manager()->table_exists('enrol_trophy_balances')) {
+            $balances = $DB->get_records_sql(
+                "SELECT categoryid, balance
+                   FROM {enrol_trophy_balances}
+                  WHERE userid = :uid AND currencytype = 'credithours' AND balance > 0",
+                ['uid' => $this->profileuser->id]
+            );
+            foreach ($balances as $rec) {
+                $cid = (int)$rec->categoryid;
+                $catcredits[$cid] = (float)$rec->balance;
+            }
+        } else if ($DB->get_manager()->table_exists('enrol_trophy_rewards')) {
             $rewards = $DB->get_records_sql(
                 "SELECT categoryid, SUM(credits) AS totalcredits
                    FROM {enrol_trophy_rewards}
@@ -945,25 +997,6 @@ class profile_page implements renderable, templatable {
             foreach ($rewards as $rec) {
                 $cid = (int)$rec->categoryid;
                 $catcredits[$cid] = (float)$rec->totalcredits;
-            }
-        }
-
-        // Top-up or fallback with direct category balances.
-        if ($DB->get_manager()->table_exists('enrol_trophy_balances')) {
-            $balances = $DB->get_records_sql(
-                "SELECT categoryid, balance
-                   FROM {enrol_trophy_balances}
-                  WHERE userid = :uid AND currencytype = 'credithours'",
-                ['uid' => $this->profileuser->id]
-            );
-            foreach ($balances as $rec) {
-                $cid = (int)$rec->categoryid;
-                $bal = (float)$rec->balance;
-                if (!isset($catcredits[$cid])) {
-                    $catcredits[$cid] = $bal;
-                } else {
-                    $catcredits[$cid] = max($catcredits[$cid], $bal);
-                }
             }
         }
 
@@ -1153,24 +1186,40 @@ class profile_page implements renderable, templatable {
             return null;
         }
 
-        // Average Grade (real grades only).
-        $sql = "SELECT AVG(gg.finalgrade / gi.grademax * 100) as avggrade
-                  FROM {grade_grades} gg
-                  JOIN {grade_items} gi ON gi.id = gg.itemid
-                 WHERE gg.userid = :userid
-                   AND gi.itemtype = 'course'
-                   AND gg.finalgrade IS NOT NULL
-                   AND gi.grademax > 0";
-        $graderec = $DB->get_record_sql($sql, ['userid' => $this->profileuser->id]);
-        $hasavggrade = ($graderec && $graderec->avggrade !== null);
-        $avggrade = $hasavggrade ? round($graderec->avggrade) . '%' : '';
+        $cache = \cache::make('local_smartprofile', 'profile_metrics');
+        $cachekey = 'metrics_' . $this->profileuser->id;
+        $cached = $cache->get($cachekey);
 
-        // Activities completed count (real completions only).
-        $activitiescount = $DB->count_records_select(
-            'course_modules_completion',
-            'userid = :userid AND completionstate > 0',
-            ['userid' => $this->profileuser->id]
-        );
+        if (is_array($cached)) {
+            $hasavggrade = $cached['has_average_grade'];
+            $avggrade = $cached['average_grade'];
+            $activitiescount = $cached['activities_completed'];
+        } else {
+            // Average Grade (real grades only).
+            $sql = "SELECT AVG(gg.finalgrade / gi.grademax * 100) as avggrade
+                      FROM {grade_grades} gg
+                      JOIN {grade_items} gi ON gi.id = gg.itemid
+                     WHERE gg.userid = :userid
+                       AND gi.itemtype = 'course'
+                       AND gg.finalgrade IS NOT NULL
+                       AND gi.grademax > 0";
+            $graderec = $DB->get_record_sql($sql, ['userid' => $this->profileuser->id]);
+            $hasavggrade = ($graderec && $graderec->avggrade !== null);
+            $avggrade = $hasavggrade ? round($graderec->avggrade) . '%' : '';
+
+            // Activities completed count (real completions only).
+            $activitiescount = $DB->count_records_select(
+                'course_modules_completion',
+                'userid = :userid AND completionstate > 0',
+                ['userid' => $this->profileuser->id]
+            );
+
+            $cache->set($cachekey, [
+                'has_average_grade'    => $hasavggrade,
+                'average_grade'        => $avggrade,
+                'activities_completed' => $activitiescount,
+            ]);
+        }
 
         // Nothing real to show.
         if (!$hasavggrade && $activitiescount == 0 && $overallprogress == 0) {
@@ -1373,7 +1422,9 @@ class profile_page implements renderable, templatable {
         global $DB, $CFG;
         require_once($CFG->libdir . '/enrollib.php');
 
-        $sql = "SELECT DISTINCT c.id, c.fullname, c.shortname, c.summary, c.summaryformat, c.visible, c.category, c.timecreated
+        $ctxfields = \context_helper::get_preload_record_columns_sql('ctx');
+        $sql = "SELECT DISTINCT c.id, c.fullname, c.shortname, c.summary, c.summaryformat, c.visible, c.category, c.timecreated,
+                       $ctxfields
                   FROM {course} c
                   JOIN {context} ctx ON ctx.instanceid = c.id AND ctx.contextlevel = " . CONTEXT_COURSE . "
                   JOIN {role_assignments} ra ON ra.contextid = ctx.id
@@ -1393,10 +1444,41 @@ class profile_page implements renderable, templatable {
             return [];
         }
 
+        // Pre-collect course and category IDs to avoid N+1 queries inside the loop.
+        $courseids = [];
+        $catids = [];
+        foreach ($records as $course) {
+            $courseids[] = (int)$course->id;
+            if (!empty($course->category)) {
+                $catids[(int)$course->category] = (int)$course->category;
+            }
+        }
+
+        $studentcounts = [];
+        if (!empty($courseids)) {
+            [$insql, $inparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
+            $countsql = "SELECT ctx.instanceid AS courseid, COUNT(DISTINCT ra.userid) AS studentcount
+                           FROM {role_assignments} ra
+                           JOIN {role} r ON r.id = ra.roleid
+                           JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = " . CONTEXT_COURSE . "
+                          WHERE ctx.instanceid $insql
+                            AND (r.archetype = 'student' OR r.shortname = 'student')
+                       GROUP BY ctx.instanceid";
+            $countrecords = $DB->get_records_sql($countsql, $inparams);
+            foreach ($countrecords as $cid => $crec) {
+                $studentcounts[(int)$cid] = (int)$crec->studentcount;
+            }
+        }
+
+        $categories = !empty($catids)
+            ? $DB->get_records_list('course_categories', 'id', array_values($catids), '', 'id, name')
+            : [];
+
         $taught = [];
         $isown = ($this->viewer->id == $this->profileuser->id);
 
         foreach ($records as $course) {
+            \context_helper::preload_from_record($course);
             if (!$isown && !$course->visible) {
                 $coursecontext = \context_course::instance($course->id);
                 if (!has_capability('moodle/course:viewhiddencourses', $coursecontext, $this->viewer)) {
@@ -1404,16 +1486,7 @@ class profile_page implements renderable, templatable {
                 }
             }
 
-            // Student count in this course.
-            $studentcount = (int)$DB->get_field_sql(
-                "SELECT COUNT(DISTINCT ra.userid)
-                   FROM {role_assignments} ra
-                   JOIN {role} r ON r.id = ra.roleid
-                   JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = " . CONTEXT_COURSE . "
-                  WHERE ctx.instanceid = :courseid
-                    AND (r.archetype = 'student' OR r.shortname = 'student')",
-                ['courseid' => $course->id]
-            );
+            $studentcount = $studentcounts[(int)$course->id] ?? 0;
 
             // Course image.
             $courseimage = '';
@@ -1423,11 +1496,8 @@ class profile_page implements renderable, templatable {
 
             // Category name.
             $catname = '';
-            if (!empty($course->category)) {
-                $cat = \core_course_category::get($course->category, IGNORE_MISSING);
-                if ($cat) {
-                    $catname = format_string($cat->name);
-                }
+            if (!empty($course->category) && isset($categories[(int)$course->category])) {
+                $catname = format_string($categories[(int)$course->category]->name);
             }
 
             $taught[] = [

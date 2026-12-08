@@ -127,6 +127,13 @@ if ($hassiteconfig) {
         1
     ));
 
+    $settings->add(new admin_setting_configcheckbox(
+        'local_smartprofile/showcompetencies',
+        get_string('showcompetencies', 'local_smartprofile'),
+        get_string('showcompetencies_desc', 'local_smartprofile'),
+        1
+    ));
+
     // --- SmartDashboard Ecosystem Interop ---
     $settings->add(new admin_setting_heading(
         'local_smartprofile/interop_heading',

@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple Wallet Pässe, W3C Open
 $string['pro_bundle_item_trophy'] = 'Trophäen- & Punktesystem: Automatische Auszeichnungen bei Kursabschluss, Gesamt-XP & Wallet-Guthaben.';
 $string['pro_bundle_item_sync'] = 'Nahtlose Plug-and-Play-Autosynchronisierung ohne Konfigurationsaufwand zwischen beiden Plugins.';
 $string['pro_bundle_btn'] = 'SmartLearn-Bundle sichern (Sonderrabatt) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Zwischengespeicherte Smart-Profile-Lernmetriken';
+$string['privacy_readonly_notice'] = 'Sie sehen die Sichtbarkeitseinstellungen dieses Nutzers im schreibgeschützten Modus.';
+$string['privacy_readonly_tooltip'] = 'Sichtbarkeitseinstellungen können nur vom Profilinhaber geändert werden.';
+$string['readonly_view'] = 'Schreibgeschützt';
+$string['status_active'] = 'Aktiv';
+$string['verified_learner'] = 'Verifizierter Lernender';

@@ -326,3 +326,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple Walletパス、W3C Open
 $string['pro_bundle_item_trophy'] = 'Trophy & Credits Engine: 自動コース修了表彰、生涯XP、ウォレット残高。';
 $string['pro_bundle_item_sync'] = '両プラグイン間での設定不要・プラグ＆プレイによるシームレスな自動同期。';
 $string['pro_bundle_btn'] = 'SmartLearnバンドルを取得 (特別割引) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'キャッシュされた Smart Profile 学習者メトリクス';
+$string['privacy_readonly_notice'] = 'このユーザーの公開設定を読み取り専用モードで表示しています。';
+$string['privacy_readonly_tooltip'] = '公開設定はプロフィール所有者のみが変更できます。';
+$string['readonly_view'] = '読み取り専用';
+$string['status_active'] = '有効';
+$string['verified_learner'] = '認証済み学習者';

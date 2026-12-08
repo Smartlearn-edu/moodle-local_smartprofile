@@ -55,7 +55,7 @@ $string['showbadges_desc'] = 'Display earned badges in a visual grid.';
 $string['showactivity'] = 'Show Activity Section';
 $string['showactivity_desc'] = 'Display login recency and activity stats.';
 $string['showgamification'] = 'Show Gamification Section';
-$string['showgamification_desc'] = 'Display Quest level and gamification stats if format_quest is installed.';
+$string['showgamification_desc'] = 'Display gamification shield, earned points, trophies, and credit hours.';
 
 // --- Profile Page UI ---
 $string['editprofile'] = 'Edit Profile';
@@ -382,3 +382,16 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: Apple Wallet passes, W3C Open
 $string['pro_bundle_item_trophy'] = 'Trophy & Credits Engine: Automated course completion awards, lifetime XP & wallet balances.';
 $string['pro_bundle_item_sync'] = 'Seamless zero-configuration plug-and-play auto-sync between both plugins.';
 $string['pro_bundle_btn'] = 'Get the SmartLearn Bundle (Special Discount) ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'Cached Smart Profile learner metrics';

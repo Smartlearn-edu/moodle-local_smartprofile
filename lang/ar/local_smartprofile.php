@@ -377,3 +377,21 @@ $string['pro_bundle_item_sp'] = 'SmartProfile Pro: بطاقات Apple Wallet، �
 $string['pro_bundle_item_trophy'] = 'محرك الأوسمة: منح تلقائي للجوائز والميداليات ونقاط الخبرة مع محفظة رقمية.';
 $string['pro_bundle_item_sync'] = 'مزامنة وتكامل تلقائي سلس وتلقائي بالكامل بين الإضافتين.';
 $string['pro_bundle_btn'] = 'احصل على الحزمة بخصم خاص ↗';
+
+// --- Phase 1 Hardening & Localization Strings ---
+$string['role_at_institution'] = '{$a->role} at {$a->institution}';
+
+// Phase 3: Workstreams 3.1 & 3.2.
+$string['showcompetencies'] = 'Show Competency Mastery Summary';
+$string['showcompetencies_desc'] = 'Display the user\'s core Moodle Competency Mastery Summary on their profile.';
+$string['field_competencies'] = 'Competency Mastery Summary';
+$string['section_competencies'] = 'Competency Mastery';
+$string['proficient'] = 'Proficient';
+$string['competency_proficient'] = 'Proficient';
+$string['competency_inprogress'] = 'In Progress';
+$string['cachedef_profile_metrics'] = 'مقاييس المتعلم المخزنة مؤقتاً في Smart Profile';
+$string['privacy_readonly_notice'] = 'أنت تعرض إعدادات الظهور الخاصة بهذا المستخدم في وضع القراءة فقط.';
+$string['privacy_readonly_tooltip'] = 'لا يمكن تعديل إعدادات الظهور إلا بواسطة مالك الملف الشخصي.';
+$string['readonly_view'] = 'للقراءة فقط';
+$string['status_active'] = 'نشط';
+$string['verified_learner'] = 'متعلم موثق';
